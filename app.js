@@ -8,9 +8,9 @@ app.get("/", (req, res) => {
 });
 app.get("/create", async (req, res) => {
   let created = await usermodel.create({
-    name: "Ahmed",
-    username: "ahmedmalik",
-    email: "ahmed@gmail.com",
+    name:"admin",
+    username: "admin",
+    email: "admin@gmail.com",
     age: "20",
   });
 
@@ -18,7 +18,7 @@ app.get("/create", async (req, res) => {
 });
 
 app.get("/update", async (req, res) => {
-  let updated = await usermodel.findOneAndUpdate({name:"Ahmed"},{name:"Nigatron2"},{new:true});
+  let updated = await usermodel.findOneAndUpdate({name:"admin"},{name:"admin2"},{new:true});
   console.log(updated);
   res.send(updated);
 });

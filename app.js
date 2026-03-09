@@ -1,20 +1,36 @@
 const express = require("express");
 const app = express();
 
+app.set("view engine", "ejs")
+app.use(express.json())
+app.use(express.urlencoded({extended:true}));
+const path = require ("path")
+
+app.use(express.static(path.join(__dirname,'public')))
+
 const usermodel = require("./usermodel.js");
+const { create } = require("domain");
 
-app.get("/", (req, res) => {
-  res.send("its working");
-});
-app.get("/create", async (req, res) => {
-  let created = await usermodel.create({
-    name:"admin",
-    username: "admin",
-    email: "admin@gmail.com",
-    age: "20",
-  });
 
-  res.send(created);
+  app.get('/', async (req, res) => {
+    const users =await usermodel.find();
+      res.render("Users",{users}); // This looks for 'views/index.ejs'
+  });;
+app.get("/create",(req,res)=>{
+res.render("create")
+})
+app.get("/delete",(req,res)=>{
+res.render("create")
+})
+
+app.post("/create", async (req,res)=>{
+  const user = await usermodel.create(req.body) 
+  res.redirect("/")
+  console.log(`${user.name}${user.email} "The User Created"`)
+})
+app.delete('/users/:user._id ', async (req, res) => {
+  await User.findByIdAndDelete(req.params.id);
+  res.redirect('/users');
 });
 
 app.get("/update", async (req, res) => {
@@ -28,11 +44,32 @@ let readed = await usermodel.find()
 res.send(readed);
 } );
 
-app.get("/delete", async (req,res)=>{
-    let deleted = await usermodel.findOneAndDelete()
-    res.send(deleted);
+app.post("/delete/:id", async (req,res)=>{
+await usermodel.findByIdAndDelete(req.params.id)
+res.redirect("/");
 })
-
+app.get('/edit/:id', async (req, res) => {
+  try {
+    const user = await usermodel.findById(req.params.id);
+    res.render('edit', { user });
+  } catch (err) {
+    console.log(err);
+    res.redirect('/');
+  }
+});
+app.post('/edit/:id', async (req, res) => {
+  try {
+    await usermodel.findByIdAndUpdate(
+      req.params.id,
+      req.body,
+      { new: true }
+    );
+    res.redirect('/');
+  } catch (err) {
+    console.log(err);
+    res.redirect('/');
+  }
+});
 app.listen(5000, () => {
   console.log("its running....");
 })
